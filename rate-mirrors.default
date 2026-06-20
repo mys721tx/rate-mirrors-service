@@ -1,0 +1,17 @@
+# Optional overrides for rate-mirrors@.service
+#
+# Copy to /etc/default/rate-mirrors and customize as needed.
+# All values are read by systemd EnvironmentFile.
+#
+# For template units, instance name is used as subcommand by default:
+#   rate-mirrors@arch.service     -> arch
+#   rate-mirrors@manjaro.service  -> manjaro
+#
+# Optional per-instance override file:
+#   /etc/default/rate-mirrors-arch
+
+RATE_MIRRORS_BIN=/usr/bin/rate-mirrors
+RATE_MIRRORS_GLOBAL_ARGS="--max-mirrors-to-output=6"
+RATE_MIRRORS_SUBCOMMAND_ARGS=""
+RATE_MIRRORS_OUTPUT=/etc/pacman.d/mirrorlist
+RATE_MIRRORS_BACKUP=/etc/pacman.d/mirrorlist.backup

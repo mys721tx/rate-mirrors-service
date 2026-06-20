@@ -1,0 +1,25 @@
+[Unit]
+Description=Refresh pacman mirrorlist with rate-mirrors (%i)
+Documentation=https://github.com/westandskif/rate-mirrors
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/usr/bin/rate-mirrors
+ConditionPathExists=/etc/pacman.d
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+EnvironmentFile=-/etc/default/rate-mirrors
+EnvironmentFile=-/etc/default/rate-mirrors-%i
+Environment=RATE_MIRRORS_BIN=/usr/bin/rate-mirrors
+Environment=RATE_MIRRORS_SUBCOMMAND=%i
+Environment=RATE_MIRRORS_GLOBAL_ARGS=
+Environment=RATE_MIRRORS_SUBCOMMAND_ARGS=
+Environment=RATE_MIRRORS_ARGS=
+Environment=RATE_MIRRORS_OUTPUT=/etc/pacman.d/mirrorlist
+Environment=RATE_MIRRORS_BACKUP=/etc/pacman.d/mirrorlist.backup
+ExecStart=/usr/bin/env bash -c 'set -euo pipefail; tmpfile="$(mktemp)"; trap "rm -f \"$tmpfile\"" EXIT; "$RATE_MIRRORS_BIN" --allow-root $RATE_MIRRORS_GLOBAL_ARGS --save="$tmpfile" "$RATE_MIRRORS_SUBCOMMAND" $RATE_MIRRORS_SUBCOMMAND_ARGS $RATE_MIRRORS_ARGS; if [[ -f "$RATE_MIRRORS_OUTPUT" ]]; then cp -f "$RATE_MIRRORS_OUTPUT" "$RATE_MIRRORS_BACKUP"; fi; install -m 0644 "$tmpfile" "$RATE_MIRRORS_OUTPUT"'
+
+[Install]
+WantedBy=multi-user.target
